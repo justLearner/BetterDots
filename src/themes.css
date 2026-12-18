@@ -1,0 +1,30 @@
+html[data-betterdots-style] {
+  --betterdots-accent: light-dark(#215cac, #9dc3f6);
+  --betterdots-font: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --betterdots-leading-extra: 10px;
+  --betterdots-radius: 18px;
+  --betterdots-bg: light-dark(#f1f1f3, #303033);
+  --betterdots-gap: .72em;
+}
+html[data-betterdots-style="jade"] {
+  --betterdots-accent: light-dark(#087769, #7fd9c3);
+  --betterdots-bg: light-dark(#e6f3ef, #203b36);
+  --betterdots-radius: 16px 16px 4px 16px;
+  --betterdots-gap: .88em;
+  --betterdots-leading-extra: 12px;
+}
+html[data-betterdots-style="book"] {
+  --betterdots-font: Georgia, "Songti SC", STSong, "Noto Serif CJK SC", serif;
+  --betterdots-accent: light-dark(#965322, #ebbb83);
+  --betterdots-bg: light-dark(#f6efe5, #39322b);
+  --betterdots-radius: 9px;
+  --betterdots-gap: 1.04em;
+  --betterdots-leading-extra: 13px;
+}
+html[data-betterdots-style="compact"] {
+  --betterdots-accent: light-dark(#6245a7, #bfa3ff);
+  --betterdots-bg: light-dark(#efedfa, #332e42);
+  --betterdots-radius: 9px;
+  --betterdots-gap: .48em;
+  --betterdots-leading-extra: 7px;
+}

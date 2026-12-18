@@ -1,0 +1,202 @@
+/* 只处理 Dots 会话的文字行。两侧都用 assistant-message 渲染，依靠 .self 区分方向。 */
+html:root .messages-scroll:has(article[data-dot-message="true"]) article.message-row:is(.self,[data-dot-message="true"]):has(.message-body .message-text):not(:has(.message-content-presentation)) {
+  --betterdots-size: var(--betterdots-base-size, 14px);
+  --betterdots-leading: calc(var(--betterdots-size) + var(--betterdots-leading-extra));
+  --betterdots-link: var(--betterdots-accent);
+  --betterdots-line: color-mix(in srgb, currentColor 14%, transparent);
+  --betterdots-tint: color-mix(in srgb, currentColor 6%, transparent);
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+
+  /* 对方用平铺正文，自己发出的文字保留一层随内容收缩的中性色底。 */
+  &:not(.self) {
+    grid-template-columns: minmax(0, 100%) !important;
+    & .message-bubble-wrap,
+    & .message-content-stack:has(.message-text),
+    & .message-content:has(.message-text),
+    & .message-body:has(.message-text),
+    & .message-surface:has(.message-text),
+    & .message-bubble:has(> .message-text) {
+      min-width: 0;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+    & .message-bubble:has(> .message-text) {
+      background: transparent !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+    }
+    & .message-text { padding: 5px 0 8px }
+    &.grouped-previous .message-text { padding-top: 2px }
+    &.grouped-next .message-text { padding-bottom: 2px }
+  }
+
+  &.self {
+    --betterdots-leading: calc(var(--betterdots-size) + min(8px, var(--betterdots-leading-extra)));
+    --betterdots-ink: light-dark(#262629, #ececed);
+    grid-template-columns: minmax(0, 78%) !important;
+    justify-content: end !important;
+    justify-items: end !important;
+    & .message-bubble:has(> .message-text) {
+      background: var(--betterdots-bg) !important;
+      color: var(--betterdots-ink) !important;
+      padding: 8px 15px !important;
+      border-radius: var(--betterdots-radius) !important;
+      width: fit-content !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+    & .message-text, & .message-text :is([data-markdown-text-style],p,[data-fit-line]) {
+      color: var(--betterdots-ink) !important;
+    }
+    & .message-text { text-align: start; padding: 0 }
+  }
+
+  & .message-bubble:has(> .message-text), & .message-text [data-orbit-message-text-part] {
+    border: none !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+  }
+  & .message-text [data-orbit-message-text-part] {
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  & .message-body .message-text {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: var(--betterdots-font) !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-break: strict;
+    user-select: text;
+  }
+  & .message-text, & .message-text [data-markdown-text-style] {
+    --markdown-font-size: var(--betterdots-size) !important;
+    --markdown-line-height: var(--betterdots-leading) !important;
+    font-size: var(--betterdots-size) !important;
+    line-height: var(--betterdots-leading) !important;
+    text-shadow: none !important;
+    max-width: 100%;
+  }
+  & .message-text :is([data-markdown-text-style],p,li,h1,h2,h3,h4,h5,h6,[data-fit-line]) {
+    font-family: var(--betterdots-font) !important;
+  }
+  & .message-text [data-fitted-message-text] { width: 100% !important }
+  & .message-text :is(p, li, [data-fit-line]) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    text-shadow: none !important;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  & .message-text p { margin-block: var(--betterdots-gap) !important }
+  & .message-text :is(h1,h2,h3,h4,h5,h6) {
+    text-wrap: pretty;
+    font-weight: 600 !important;
+    line-height: 1.46 !important;
+    margin: 1.35em 0 .48em !important;
+    text-shadow: none !important;
+  }
+  & .message-text h1 { font-size: 1.44em !important }
+  & .message-text h2 { font-size: 1.26em !important }
+  & .message-text h3 { font-size: 1.14em !important }
+  & .message-text :is(h4,h5,h6) { font-size: 1em !important }
+  & .message-text :is(ul,ol) { padding-inline-start: 1.45em !important; margin-block: var(--betterdots-gap) !important }
+  & .message-text li { margin-block: .35em !important }
+  & .message-text li > :is(p,ol,ul) { margin-block: .2em !important }
+  & .message-text li::marker { color: var(--betterdots-link) }
+  & .message-text :is(p,h1,h2,h3,h4,h5,h6,ol,ul):first-child { margin-top: 0 !important }
+  & .message-text :is(p,h1,h2,h3,h4,h5,h6,ol,ul):last-child { margin-bottom: 0 !important }
+  & .message-text a[href] {
+    color: var(--betterdots-link) !important;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+    overflow-wrap: anywhere;
+  }
+  & .message-text blockquote {
+    border-inline-start: 3px solid var(--betterdots-link) !important;
+    padding: .25em 1em;
+    margin: 1em 0;
+  }
+  & .message-text :not(pre) > code:not([data-markdown-copy-content]) {
+    background: var(--betterdots-tint);
+    padding: .12em .35em;
+    border-radius: 5px;
+    font-size: .87em;
+  }
+  & .message-text :is(pre,[data-markdown-table], [data-markdown-copy="code-block"]) {
+    max-width: 100%;
+    overflow-x: auto;
+    box-sizing: border-box;
+    font-size: .9em;
+    line-height: 1.65;
+  }
+  & .message-text pre { white-space: pre; tab-size: 4 }
+  & .message-text :is(pre, pre *) { overflow-wrap: normal; word-break: normal }
+  & .message-text table {
+    border-collapse: collapse;
+    font-size: .94em;
+    text-align: left;
+    line-height: 1.6;
+    width: 100%;
+  }
+  & .message-text table:not([data-markdown-table] table) {
+    border-collapse: separate;
+    border-spacing: 0;
+    box-sizing: border-box;
+    & :is(th,td) { min-width: 0; overflow-wrap: anywhere }
+    &:has(tr > :nth-child(7)) {
+      display:block;
+      max-width:100%;
+      overflow-x:auto;
+      & :is(th,td) { min-width: 6em }
+    }
+  }
+  & .message-text :is(th,td) {
+    padding: .62em .85em;
+    border-bottom: 1px solid var(--betterdots-line);
+    min-width: 6em;
+  }
+  & .message-text th { background: var(--betterdots-tint); font-weight: 600 }
+}
+
+/* 各样式同时改变对话节奏、标题、引用和发送气泡，保留客户端的亮暗模式。 */
+html[data-betterdots-style="jade"] .messages-scroll [data-dot-message=true] .message-text {
+  & :is(h1,h2,h3,strong) { color: var(--betterdots-accent) !important }
+  & h2 { border-inline-start: 3px solid var(--betterdots-accent); padding-inline-start:.58em }
+  & blockquote { background:color-mix(in srgb,var(--betterdots-accent) 7%,transparent); padding-block:.65em; border-radius:0 8px 8px 0 }
+}
+html[data-betterdots-style="book"] .messages-scroll [data-dot-message=true] .message-text {
+  letter-spacing:.015em;
+  & :is(h1,h2,h3) { color: var(--betterdots-accent) !important; font-weight:700 !important }
+  & h2 { padding-bottom:.27em; border-bottom:1px solid color-mix(in srgb,var(--betterdots-accent) 32%,transparent) }
+  & blockquote { color:var(--betterdots-accent); font-style:italic }
+}
+html[data-betterdots-style="compact"] .messages-scroll:has(article[data-dot-message="true"]) article.message-row:is(.self,[data-dot-message="true"]):has(.message-body .message-text):not(:has(.message-content-presentation)) {
+  &.self .message-bubble:has(> .message-text) { padding:5px 12px !important }
+  &:not(.self) .message-text { padding-block:2px }
+  & .message-text :is(h1,h2,h3) { color:var(--betterdots-accent) !important; margin-block:.95em .35em !important }
+  & .message-text li { margin-block:.14em !important }
+}
+
+/* 只在预览渲染成功时暂时隐藏原块。原表格仍可使用宿主的链接和操作。 */
+html[data-betterdots-style] .messages-scroll [data-betterdots-source] { display:none !important }
+html:root .messages-scroll article.message-row[data-dot-message=true] .message-body .message-text {
+  & betterdots-preview[data-native] + :is(table,[data-markdown-table]) {
+    margin-top:0 !important;
+    border:1px solid var(--betterdots-line);
+    border-radius:0 0 12px 12px;
+    overflow:auto;
+  }
+  & table { font-variant-numeric:tabular-nums; margin-bottom:12px }
+  & table thead th { color:var(--betterdots-link); text-align:start }
+  & table tbody tr:nth-child(even) { background:color-mix(in srgb,currentColor 2.8%,transparent) }
+  & table tbody tr:hover { background:color-mix(in srgb,var(--betterdots-link) 7%,transparent) }
+}

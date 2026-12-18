@@ -1,0 +1,49 @@
+/* 只覆盖会话中的正文。保留网页自己的栏宽、气泡位置和消息操作。 */
+html[data-betterdots-style] :is(main,[role="main"]) {
+  & [data-betterdots-web-text] {
+    font-family: var(--betterdots-font) !important;
+    font-size:var(--betterdots-base-size) !important;
+    line-height:calc(var(--betterdots-base-size) + var(--betterdots-leading-extra)) !important;
+    overflow-wrap:anywhere;
+    --betterdots-rule:color-mix(in srgb,currentColor 14%,transparent);
+    & :is(p,li) { font-size:inherit !important; line-height:inherit !important; text-wrap:pretty }
+    & :is(p,ul,ol) { margin-block:var(--betterdots-gap) !important }
+    & li { margin-block:.25em !important }
+    & li > :is(p,ul,ol) { margin-block:.18em !important }
+    & li::marker { color:var(--betterdots-accent) }
+    & :is(h1,h2,h3,h4,h5,h6) {
+      font-family:inherit !important; line-height:1.42 !important; font-weight:650 !important;
+      margin-block:1.36em .54em !important; text-wrap:pretty;
+    }
+    & h1 { font-size:1.5em !important }
+    & h2 { font-size:1.28em !important }
+    & h3 { font-size:1.13em !important }
+    & :is(h4,h5,h6) { font-size:1em !important }
+    & > :is(h1,h2,h3,h4,h5,p,ul,ol):first-child { margin-top:0 !important }
+    & > :last-child { margin-bottom:0 !important }
+    & blockquote { border-inline-start:3px solid var(--betterdots-accent) !important; padding:.12em 1em }
+    & table { border-collapse:collapse; font-size:.95em; font-variant-numeric:tabular-nums }
+    & :is(th,td) { padding:.55em .72em; text-align:start; border-bottom:1px solid var(--betterdots-rule) }
+    & th { color:var(--betterdots-accent); background:color-mix(in srgb,var(--betterdots-accent) 7%,transparent) }
+    & tbody tr:hover { background:color-mix(in srgb,var(--betterdots-accent) 5%,transparent) }
+    & [data-betterdots-source] { display:none !important }
+  }
+  & [data-message-author-role="user"] :is(.user-message-bubble,.whitespace-pre-wrap):not([contenteditable=true],form *,[contenteditable=true] *) {
+    font:var(--betterdots-base-size)/calc(var(--betterdots-base-size) + 8px) var(--betterdots-font) !important;
+  }
+  & [data-message-author-role="user"] .user-message-bubble:not(:has(textarea,[contenteditable=true])) {
+    background:var(--betterdots-bg) !important; border-radius:var(--betterdots-radius) !important;
+    color:light-dark(#22252b,#ededee) !important; padding:8px 15px !important;
+  }
+}
+html[data-betterdots-style]:not([data-betterdots-style=plain]) [data-betterdots-web-text] :is(h1,h2,h3) {
+  color:var(--betterdots-accent) !important;
+}
+html[data-betterdots-style=jade] [data-betterdots-web-text] h2 {
+  border-inline-start:3px solid var(--betterdots-accent); padding-inline-start:.55em;
+}
+html[data-betterdots-style=book] [data-betterdots-web-text] h2 {
+  padding-bottom:.3em; border-bottom:1px solid color-mix(in srgb,var(--betterdots-accent) 30%,transparent);
+}
+html[data-betterdots-style] main betterdots-outline:not([data-side]) { width:100%; min-width:0 }
+html.dark[data-betterdots-style] :is(betterdots-settings,betterdots-preview,betterdots-outline,[data-betterdots-web-text],[data-message-author-role=user]) { color-scheme:dark }

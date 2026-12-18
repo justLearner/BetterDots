@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "BetterDots for ChatGPT",
+  "version": "1.0.0",
+  "description": "为 ChatGPT 提供排版、目录和 Markdown 复制。Reading styles, searchable outlines and Markdown copy for ChatGPT.",
+  "permissions": ["storage"],
+  "icons": {"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"},
+  "action": {
+    "default_title": "BetterDots · 阅读增强",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}

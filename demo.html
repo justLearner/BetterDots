@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' file:; connect-src 'none'; base-uri 'none'">
+  <title>BetterDots · Codex Dots 阅读增强</title>
+  <style>
+    :root { color-scheme:light dark; --muted:light-dark(#666e75,#adb1b5); --rule:light-dark(#e8e9eb,#36373a) }
+    body { margin:0; background:light-dark(#fff,#191919); color:light-dark(#23272b,#ededed); font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif }
+    header { padding:0 18px; display:flex; gap:10px; align-items:center; height:48px; border-bottom:1px solid var(--rule) }
+    header svg { color:light-dark(#116f66,#7bd8c9) }
+    header span { color:var(--muted); font-size:12px }
+    .messages-scroll { overflow:auto; height:calc(100dvh - 49px) }
+    .transcript { max-width:720px; margin:auto; padding:24px 22px 120px }
+    .message-row { display:grid; justify-items:start; margin-bottom:18px; min-width:0 }
+    .message-body { min-width:0; max-width:100% }
+    .message-row.self { grid-template-columns:86%; justify-content:end; justify-items:end }
+    .message-text p { margin:0 }
+    aside { text-align:center; font-size:12px; color:var(--muted); margin-bottom:24px }
+    pre { overflow:auto }
+    @media(max-width:540px) { header span { display:none } }
+  </style>
+  <script src="./dist/reader.js" defer></script>
+</head>
+<body>
+  <header data-app-shell-main-titlebar>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="6" cy="16" r="3"/><path d="M13 14h8v2l-8 4z"/></svg>
+    <strong>BetterDots</strong><span>Codex Dots · 离线体验</span>
+  </header>
+  <main>
+    <div class="messages-scroll">
+      <div class="transcript">
+        <aside>示例对话 · 在右上角试试目录和排版</aside>
+        <article class="message-row self">
+          <div class="message-body"><div class="message-bubble"><div class="message-text"><p>想在上海看一次日落，沿河散步一小时，怎么安排？</p></div></div></div>
+        </article>
+        <article class="message-row" data-dot-message="true">
+          <div class="message-body"><div class="message-bubble"><div class="message-text" data-markdown-text-style="assistant-message">
+            <h1>沿苏州河走过蓝调时刻</h1>
+            <p>从<strong>外白渡桥</strong>开始，贴着南岸往西走。出发时还能看清建筑的轮廓，返程时桥灯已经映在水面上。全程留出十分钟，随时停下来拍照。</p>
+            <h2>三座桥，三个停靠点</h2>
+            <table>
+              <thead><tr><th>地点</th><th>适合做什么</th><th>预留时间</th></tr></thead>
+              <tbody>
+                <tr><td>外白渡桥</td><td>在桥下拍钢梁和晚霞</td><td>15 分钟</td></tr>
+                <tr><td>乍浦路桥</td><td>向东看两岸的天际线</td><td>20 分钟</td></tr>
+                <tr><td>四川路桥</td><td>找一处水面平静的弯道</td><td>15 分钟</td></tr>
+              </tbody>
+            </table>
+            <h2>什么时候出发</h2>
+            <p>日落前半小时到河口。先沿步道慢慢走，等街灯亮起再回头看刚才经过的桥。</p>
+            <blockquote><p>拍倒影时，等船尾最后一道波纹散开。把桥放在画面上半部，给水面多留些空间。</p></blockquote>
+            <h2>下雨时的备选路线</h2>
+            <p>把散步缩短到第一座桥，在附近挑一间朝向河面的咖啡馆。隔着玻璃看天色变暗，也能等到对岸亮灯。</p>
+          </div></div></div>
+        </article>
+        <article class="message-row self">
+          <div class="message-body"><div class="message-bubble"><div class="message-text"><p>再给我一份 Markdown 清单和一段计算时长的代码。</p></div></div></div>
+        </article>
+        <article class="message-row" data-dot-message="true">
+          <div class="message-body"><div class="message-bubble"><div class="message-text">
+            <h2>出发前的清单</h2>
+            <pre><code data-language="markdown">### 随身物品
+
+- 一件挡风的外套
+- 充好电的相机
+- 一瓶水
+
+**出门前**看一下日落时间。</code></pre>
+            <h2>计算散步时间</h2>
+            <pre><code data-language="js">const stops = [15, 20, 15]
+const minutes = stops.reduce((total, n) =&gt; total + n, 10)
+console.log(minutes)</code></pre>
+            <h2>复制进电子表格</h2>
+            <pre><code data-language="csv">顺序,地点,分钟
+1,外白渡桥,15
+2,乍浦路桥,20
+3,四川路桥,15</code></pre>
+          </div></div></div>
+        </article>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

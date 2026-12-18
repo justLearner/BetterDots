@@ -1,0 +1,31 @@
+{
+  "name": "betterdots",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "为 Codex Dots 提供可选排版、可搜索目录和格式预览。Reading tools for Codex Dots with typography presets, searchable outlines and rich previews.",
+  "engines": {
+    "node": ">=22.4"
+  },
+  "scripts": {
+    "start": "node dots.mjs",
+    "stop": "node dots.mjs --off",
+    "status": "node dots.mjs --status",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "doctor": "node dots.mjs --doctor",
+    "package": "npm run build && node scripts/package.mjs",
+    "check": "npm test && node scripts/package.mjs && node scripts/package-web.mjs",
+    "build:web": "node scripts/build.mjs --web",
+    "package:web": "npm run build:web && node scripts/package-web.mjs"
+  },
+  "devDependencies": {
+    "csv-parse": "7.0.3",
+    "esbuild": "0.28.2",
+    "highlight.js": "11.12.0",
+    "markdown-it": "15.1.0",
+    "playwright-core": "1.60.0",
+    "turndown": "7.2.5"
+  },
+  "license": "MIT"
+}
