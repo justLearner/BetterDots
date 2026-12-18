@@ -1,0 +1,51 @@
+#project-toggle { position:relative }
+#project-toggle i {
+  position:absolute; right:-4px; top:-4px; padding:0 4px; min-width:16px;
+  font:600 10px/16px -apple-system,sans-serif; border-radius:10px;
+  background:var(--accent); color:light-dark(white,#191b20)
+}
+#projects { padding:16px; overscroll-behavior:contain; scrollbar-width:thin }
+#project-clear { color:var(--muted); font-weight:400; font-size:12px; padding:3px 5px }
+#projects input[type=search] {
+  appearance:none; font:inherit; color:inherit; background:var(--soft); margin:12px 0 7px;
+  padding:9px 10px; width:100%; border:1px solid var(--line); border-radius:9px
+}
+#projects :is(input,summary):focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+#project-list {
+  max-height:clamp(92px, 32vh, 270px); overflow:auto; scrollbar-width:thin; overscroll-behavior:contain
+}
+#project-list label {
+  display:flex; align-items:center; gap:10px; cursor:pointer; padding:7px 9px; border-radius:8px
+}
+#project-list label:hover { background:var(--soft) }
+#project-list label:has(:checked) {
+  background:color-mix(in srgb,var(--accent) 9%,transparent); color:var(--accent)
+}
+#project-list input { accent-color:var(--accent); width:15px; height:15px; flex:none; margin:0 }
+#project-list span { min-width:0 }
+#project-list b, #project-list small {
+  display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap
+}
+#project-list b { font-weight:550 }
+#project-list small { margin:1px 0 0; direction:rtl; text-align:left; unicode-bidi:plaintext }
+#project-list > small { text-align:center; padding:16px 2px; white-space:normal }
+#project-pick,#project-mode,#projects footer { display:flex; align-items:center; gap:6px }
+#project-pick { border-top:1px solid var(--line); padding:6px 0; margin-top:5px }
+#project-pick button { color:var(--accent) }
+#projects :is(#project-pick,#project-mode) button { flex:1; height:30px }
+#project-mode { background:var(--soft); padding:3px; border-radius:10px; gap:2px }
+#project-mode button { color:var(--muted) }
+#project-mode [aria-pressed=true] {
+  background:light-dark(#fff,#494c53); box-shadow:0 1px 3px #0001; color:var(--accent); font-weight:550
+}
+#projects details { margin-top:12px; font-size:12px }
+#projects summary { cursor:pointer }
+#projects details div {
+  user-select:text; overflow-wrap:anywhere; white-space:pre-wrap; padding:9px 10px;
+  margin-top:6px; background:var(--soft); border-radius:8px; line-height:1.65
+}
+#projects [role=status] { margin:6px 0 12px }
+#projects footer { justify-content:flex-end; gap:8px }
+#projects footer button { padding:7px 14px; border:1px solid var(--line); font-weight:500 }
+#projects #insert-task { background:var(--accent); color:light-dark(#fff,#191b20); border-color:transparent }
+#projects #insert-task:enabled:hover { filter:brightness(.92) }

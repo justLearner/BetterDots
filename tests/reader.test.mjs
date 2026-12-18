@@ -466,3 +466,133 @@ test('加载器只操作主窗口，同版本自动启用可重复执行，升�
   assert.equal(await page.locator('betterdots-reader,betterdots-preview,betterdots-outline,[data-betterdots-source]').count(),0)
   assert.equal(await page.evaluate(() => document.adoptedStyleSheets.length),0)
 })
+
+async function projectPage(t, width = 1000, html = answer('<p>想先了解哪部分代码？</p>')) {
+  const page = await fixture(t, html, width)
+  await page.evaluate(() => {
+    document.querySelector('betterdots-reader').dispose()
+    document.body.classList.add('messaging-root')
+    const main = document.querySelector('main')
+    main.className = 'thread-pane'
+    main.setAttribute('data-app-shell-main-surface','')
+    main.insertAdjacentHTML('beforeend', `<div class="composer-wrap" style="position:fixed;bottom:8px;left:24px">
+      <div data-above-composer-conversation-id="demo"></div>
+      <div data-dot-composer="true"><div class="ProseMirror" contenteditable="true"><p>找出客户端的入口</p></div></div>
+      <button type="button" onclick="window.sent=true">发送</button></div>`)
+    document.body.insertAdjacentHTML('beforeend','<textarea id="other">普通项目草稿</textarea>')
+  })
+  const rows = [
+    {name:'Atlas',path:'/Work/Atlas'},
+    {name:'地图服务',path:'/Work/Maps API'},
+    {name:'设计手册',path:'/Work/Notes'},
+    {name:'Atlas',path:'/Work/Atlas'},
+    {name:'无效项目',path:'relative'},
+    {name:'无效项目',path:'/Work/../elsewhere'},
+    {name:'路线规划',path:'/Work/Routes'}
+  ]
+  await page.evaluate(expression => Function('location','return ' + expression)(new URL('app://-/index.html')),
+    scriptFor('--on', 'fixture', install, rows))
+  return page
+}
+
+test('本地项目多选、预览、插入和撤销，原草稿与其他编辑器不变，换会话清空', async t => {
+  const page = await projectPage(t)
+  const toggle = page.getByRole('button',{name:'本地项目'})
+  const panel = page.locator('#projects')
+  const editor = page.locator('.ProseMirror')
+  await toggle.click()
+  assert.equal(await panel.getByRole('checkbox').count(),4)
+  await panel.getByRole('checkbox',{name:/Atlas/}).check()
+  await panel.getByRole('checkbox',{name:/地图服务/}).check()
+  await panel.locator('summary').click()
+  const preview = panel.locator('details div')
+  assert.match(await preview.innerText(),/只读分析/)
+  await panel.getByRole('button',{name:'允许修改'}).click()
+  const task = await preview.innerText()
+  assert.match(task,/修改并验证/)
+  assert.match(task,/\/Work\/Atlas.*\/Work\/Maps API/)
+  assert.doesNotMatch(task,/Notes|Routes/)
+  assert.equal(await editor.innerText(),'找出客户端的入口')
+  await page.mouse.move(1,1)
+  if (process.env.DOTS_SCREENSHOTS) {
+    const rect = await panel.boundingBox()
+    await page.screenshot({path:process.env.DOTS_SCREENSHOTS + '/projects.png',
+      clip:{x:rect.x-10, y:0, width:rect.width+20, height:rect.y+rect.height+16}})
+  }
+  await panel.getByRole('button',{name:'插入草稿'}).click()
+  assert.equal(await editor.innerText(),'找出客户端的入口 ' + task)
+  assert.equal(await page.locator('#other').inputValue(),'普通项目草稿')
+  assert.equal(await page.evaluate(() => window.sent),undefined)
+  await page.evaluate(() => document.execCommand('undo'))
+  assert.equal(await editor.innerText(),'找出客户端的入口')
+  await toggle.click()
+  assert.equal(await panel.locator('input:checked').count(),2)
+  assert.match(await preview.textContent(),/只读分析/)
+  await page.locator('[data-above-composer-conversation-id]').evaluate(el => el.dataset.aboveComposerConversationId = 'other')
+  await frame(page)
+  assert.equal(await panel.isVisible(),false)
+  await toggle.click()
+  assert.equal(await panel.locator('input:checked').count(),0)
+  assert.equal(await panel.locator('#insert-task').isEnabled(),false)
+  assert.equal(await page.evaluate(() => localStorage.length),0)
+})
+
+test('新 Dot 可以用 @ 搜索，窄窗口和暗色可用，普通项目不显示', async t => {
+  const page = await projectPage(t, 354, '')
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
+  const editor = page.locator('.ProseMirror')
+  const panel = page.locator('#projects')
+  await editor.fill('请检查 @Atl')
+  await panel.waitFor()
+  assert.equal(await panel.getByRole('checkbox').count(),1)
+  assert.equal(await page.evaluate(() => document.activeElement.className),'ProseMirror')
+  const box = await panel.boundingBox()
+  assert.ok(box.x >= 0 && box.x + box.width <= 354)
+  await panel.getByRole('checkbox').check()
+  await panel.locator('#insert-task').click()
+  assert.match(await editor.innerText(),/^请检查 @Atl .*\/Work\/Atlas.*只读分析/)
+  await page.locator('[data-dot-composer]').evaluate(el => el.removeAttribute('data-dot-composer'))
+  await frame(page)
+  assert.equal(await page.locator('#project-toggle').isVisible(),false)
+})
+
+test('手动添加文件和文件夹只传路径，拿不到路径或找不到编辑器时可手动处理', async t => {
+  const page = await projectPage(t)
+  await page.context().grantPermissions(['clipboard-write','clipboard-read'],{origin:'https://fixture.invalid'})
+  await page.locator('#project-toggle').click()
+  const panel = page.locator('#projects')
+  const files = panel.locator('input[multiple]')
+  const file = {name:'map.ts',mimeType:'text/plain',buffer:Buffer.from('PRIVATE_FILE_CONTENT')}
+  await files.setInputFiles(file)
+  assert.match(await panel.getByRole('status').innerText(),/无法取得路径/)
+  await page.evaluate(() => {
+    window.electronBridge = {getPathForFile:file=>'/Work/' + (file.webkitRelativePath || file.name)}
+  })
+  await files.setInputFiles([file, {...file,name:'styles.css'}])
+  await panel.locator('input[webkitdirectory]').evaluate(el => {
+    const file = new File(['PRIVATE_FILE_CONTENT'], 'hidden.txt')
+    Object.defineProperty(file,'webkitRelativePath',{value:'Atlas UI/src/hidden.txt'})
+    const data = new DataTransfer()
+    data.items.add(file)
+    el.files = data.files
+    el.dispatchEvent(new Event('change'))
+  })
+  const input = panel.getByRole('searchbox')
+  await input.fill('/Work/项目文档/')
+  await input.press('Enter')
+  assert.equal(await panel.locator('input:checked').count(),4)
+  await page.locator('.ProseMirror').evaluate(el => el.remove())
+  await panel.locator('#insert-task').click()
+  assert.match(await panel.getByRole('status').innerText(),/请复制说明/)
+  await panel.locator('#copy-task').click()
+  await panel.getByText(/说明已复制/).waitFor()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  assert.match(copied,/"\/Work\/map.ts".*"\/Work\/styles.css".*"\/Work\/Atlas UI".*"\/Work\/项目文档"/)
+  assert.doesNotMatch(copied,/hidden.txt|PRIVATE_FILE_CONTENT/)
+  await panel.getByRole('button',{name:'清空选择'}).click()
+  assert.equal(await panel.locator('#copy-task').isEnabled(),false)
+  await page.locator('[data-dot-composer]').evaluate(el => el.dataset.dotComposer = 'another-dot')
+  await frame(page)
+  await page.locator('#project-toggle').click()
+  assert.equal(await panel.getByText('map.ts').count(),0)
+})

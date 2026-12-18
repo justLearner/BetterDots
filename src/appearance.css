@@ -66,11 +66,11 @@ output { min-width:49px; text-align:center; font-variant-numeric:tabular-nums }
 
 /* 共用标题栏的窄区域，工具和排版面板互斥。 */
 :host { display:flex; gap:4px; align-items:center }
-#browse {
+#browse,#project-toggle {
   width:32px; height:30px; border:1px solid var(--line); border-radius:15px;
   background:light-dark(#ffffffeb,#29292de8); box-shadow:0 1px 3px #00000008;
 }
-#browse:hover,#browse[aria-expanded=true] { background:var(--soft); color:var(--accent) }
+:is(#browse,#project-toggle):is(:hover,[aria-expanded=true]) { background:var(--soft); color:var(--accent) }
 #navigation { display:flex; flex-direction:column; padding:16px 14px 12px }
 #navigation header { padding:0 2px }
 #navigation [role=status] { color:var(--muted); font-size:12px; font-weight:400 }

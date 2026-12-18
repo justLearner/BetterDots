@@ -93,8 +93,22 @@ export function run(page, expression) {
   })
 }
 
-export function scriptFor(mode, version, bundle = '') {
-  const install = `${bundle}\nreturn document.querySelector('betterdots-reader').status()`
+// 只读本机项目索引，不查会话或打开项目文件。旧版客户端没有此表时仍可手动选择。
+export function localProjects(home = process.env.CODEX_HOME || join(homedir(), '.codex')) {
+  const database = join(home, 'state_5.sqlite')
+  try {
+    const rows = execFileSync('/usr/bin/sqlite3', ['-readonly', '-json', database,
+      `SELECT p.name, r.path FROM projects p JOIN project_roots r ON p.id = r.project_id
+       ORDER BY p.position, r.position`],
+      { encoding:'utf8', stdio:['ignore','pipe','ignore'], timeout:2000 })
+    return JSON.parse(rows || '[]')
+  } catch {
+    return []
+  }
+}
+
+export function scriptFor(mode, version, bundle = '', projects = []) {
+  const install = `const __BETTERDOTS_PROJECTS__ = ${JSON.stringify(projects)};\n${bundle}\nreturn document.querySelector('betterdots-reader').status()`
   const read = 'return previous?.status() ?? false'
   const action = {
     '--status': read, '--doctor': read,

@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, writeFile, rm, access, copyFile } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync, execFileSync } from 'node:child_process'
-import { mainPages, validateSession } from '../src/connection.mjs'
+import { localProjects, mainPages, validateSession } from '../src/connection.mjs'
 
 const active = {
   session: 'active', codexExe: '/Applications/ChatGPT.app/Contents/MacOS/ChatGPT',
@@ -40,6 +40,21 @@ async function sandbox(t) {
   await mkdir(state, {recursive:true})
   return { home, state:join(state,'state.json'), env:{...process.env, HOME:home} }
 }
+
+test('只读取 Codex 项目名与根路径，索引缺失或不兼容时不创建或修改数据库', {skip:process.platform !== 'darwin'}, async t => {
+  const { home } = await sandbox(t)
+  const file = join(home, 'state_5.sqlite')
+  assert.deepEqual(localProjects(home), [])
+  await assert.rejects(access(file), {code:'ENOENT'})
+  const sql = query => execFileSync('/usr/bin/sqlite3', [file, query])
+  sql("CREATE TABLE projects(id, name, position, metadata); INSERT INTO projects VALUES(1, 'Atlas', 0, 'private')")
+  assert.deepEqual(localProjects(home), [])
+  sql(`CREATE TABLE project_roots(project_id, path, position);
+       INSERT INTO project_roots VALUES(1, '/Work/资料', 1), (1, '/Work/Atlas', 0)`)
+  const before = await readFile(file)
+  assert.deepEqual(localProjects(home), [{name:'Atlas',path:'/Work/Atlas'},{name:'Atlas',path:'/Work/资料'}])
+  assert.deepEqual(await readFile(file), before)
+})
 
 test('诊断区分缺失、暂停与无效会话，不输出原始状态或自行安装', async t => {
   const {env, state, home} = await sandbox(t)

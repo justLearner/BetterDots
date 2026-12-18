@@ -45,7 +45,8 @@ export function mountReader(surface) {
     :host(:not([data-side])) button { flex: none; width: auto; max-width: 14em; padding: 2px 10px }
   `)
 
-  const { scope, rowSelector, partSelector } = surface
+  const { scope, rowSelector, partSelector, paneAttributes = [] } = surface
+  const paneNodes = [scope, ...paneAttributes.map(name => '[' + name + ']')].join(',')
   const groups = new Map()
   const resize = new ResizeObserver(() => schedule())
   const controller = new AbortController()
@@ -225,6 +226,7 @@ export function mountReader(surface) {
         }
       }
     }
+    activePane ??= surface.emptyPane?.()
     appearance.position(activePane, newContent || activePane !== previousPane ? ordered : null)
     previousPane = activePane
     newContent = false
@@ -256,16 +258,17 @@ export function mountReader(surface) {
       const part = target?.closest(partSelector)
       if (part?.closest(scope)) changedParts.add(part)
       if (target?.closest(scope) ||
+          paneAttributes.includes(change.attributeName) ||
           change.type === 'attributes' && target?.querySelector(scope) ||
           [...change.addedNodes, ...change.removedNodes].some(n =>
-            n.matches?.(scope) || n.querySelector?.(scope))) {
+            n.matches?.(paneNodes) || n.querySelector?.(paneNodes))) {
         schedule(true)
       }
     }
   })
   observer.observe(document.documentElement, {
     subtree: true, childList: true, characterData: true, attributes: true,
-    attributeFilter: ['data-markdown-copy-text','data-language','aria-hidden','hidden','inert', ...surface.attributes]
+    attributeFilter: ['data-markdown-copy-text','data-language','aria-hidden','hidden','inert', ...surface.attributes, ...paneAttributes]
   })
   const { signal } = controller
   window.addEventListener('scroll', () => schedule(), { capture: true, signal })

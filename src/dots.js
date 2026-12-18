@@ -1,15 +1,19 @@
 import { mountReader } from './reader.js'
 import css from './reader.css'
+import { createProjects } from './projects.js'
 
 const key = 'betterdots:appearance:v2'
 const partSelector = '.message-body .message-text'
 
 mountReader({
-  css, partSelector,
+  css, partSelector, createProjects,
   scope: '.messages-scroll',
+  paneAttributes: ['data-above-composer-conversation-id','data-dot-composer'],
   // Dots 两侧都使用 assistant-message，须排除自己发出的消息。
   rowSelector: '.messages-scroll article.message-row[data-dot-message="true"]:not(.self):not(:has(.message-content-presentation))',
   attributes: ['data-dot-message','data-message-render-skipped','data-app-shell-active-page'],
+  emptyPane: () => [...document.querySelectorAll('.messaging-root .thread-pane:has([data-dot-composer]) .messages-scroll[data-role="messages-scroll"]')]
+    .find(pane => pane.clientWidth && pane.clientHeight && !pane.closest('[hidden],[inert],[aria-hidden=true]')),
   parts: row => [...row.querySelectorAll(partSelector)],
   continues: (row, last) => row.classList.contains('grouped-previous') && row.previousElementSibling === last,
   container: row => row.closest('.messages-scroll'),
@@ -36,8 +40,8 @@ mountReader({
     const controls = header ? [...header.querySelectorAll('button')].map(n => n.getBoundingClientRect())
       .filter(r => r.width && r.left > center && r.left < right) : []
     const edge = Math.min(right, ...controls.map(b => b.left)) - 10
-    const small = edge < center + 184
-    const x = edge < center + 122 ? frame.left + 12 : edge - (small ? 72 : 122)
+    const small = edge < center + 220
+    const x = edge < frame.left + 120 ? frame.left + 12 : edge - (small ? 108 : 158)
     return { x, y: (header ? header.getBoundingClientRect().top : frame.top) + 8, small, frame }
   }
 })

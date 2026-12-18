@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { windows, run, scriptFor } from './src/connection.mjs'
+import { windows, run, scriptFor, localProjects } from './src/connection.mjs'
 
 const label = 'local.betterdots.reader'
 const agent = join(homedir(), 'Library/LaunchAgents', label + '.plist')
@@ -41,7 +41,9 @@ async function main() {
   }
   const pages = await windows(auto)
   if (auto && !pages.length) return
-  const script = scriptFor(mode, version, mode === '--on' || auto ? await readFile(bundleFile, 'utf8') : '')
+  const script = mode === '--on' || auto
+    ? scriptFor(mode, version, await readFile(bundleFile, 'utf8'), localProjects())
+    : scriptFor(mode, version)
   const results = await Promise.allSettled(pages.map(page => run(page, script)))
   const failed = results.filter(r => r.status === 'rejected')
   const ready = results.filter(r => r.status === 'fulfilled' && r.value !== null)
@@ -56,7 +58,7 @@ async function main() {
     console.log(prefix + '已启用（' + current + '） · 可见 ' + status.visible + ' 组 Dot 回复。')
     if (mode === '--doctor' && !status.replies) console.log('请打开已有文字回复的 Dot 会话，检查右上角是否出现排版入口。')
   }
-  if (mode === '--on') console.log('打开 Dot 会话，点击右上角「Aa 排版」或旁边的目录按钮。')
+  if (mode === '--on') console.log('打开 Dot 会话，点击右上角的本地项目、会话目录或「Aa 排版」。')
   if (failed.length) throw new Error('另有 ' + failed.length + ' 个窗口未完成操作。' + failed[0].reason.message)
 }
 

@@ -82,19 +82,27 @@ export function createAppearance(host, signal, changed, jump, surface) {
   const directory = $('#navigation')
   let groups = []
   const navigation = createNavigation(directory, jump, () => { toggle(); browse.focus({ preventScroll: true }) })
-  function toggle(panel) {
-    settings.hidden = panel !== settings
-    directory.hidden = panel !== directory
-    trigger.setAttribute('aria-expanded', !settings.hidden)
-    browse.setAttribute('aria-expanded', !directory.hidden)
+  const projects = surface.createProjects?.(ui, signal, () => toggle(), () => toggle(projects.panel, false))
+  const panels = new Map([[settings, trigger], [directory, browse]])
+  if (projects) panels.set(projects.panel, projects.button)
+  let opened
+  function toggle(panel, focus = true) {
+    opened = panel
+    for (const [item, button] of panels) {
+      item.hidden = item !== panel
+      button.setAttribute('aria-expanded', !item.hidden)
+    }
+    if (projects) {
+      if (projects.panel.hidden) projects.close()
+      else projects.open(focus)
+    }
     if (directory.hidden) navigation.clear()
     else {
       navigation.update(groups)
       navigation.open()
     }
   }
-  trigger.onclick = () => toggle(settings.hidden ? settings : null)
-  browse.onclick = () => toggle(directory.hidden ? directory : null)
+  for (const [panel, button] of panels) button.onclick = () => toggle(panel.hidden ? panel : null)
   for (const button of ui.querySelectorAll('[data-preset]')) {
     button.onclick = () => { prefs.preset = button.dataset.preset; apply(true) }
   }
@@ -103,22 +111,26 @@ export function createAppearance(host, signal, changed, jump, surface) {
   $('#preview').onclick = () => { prefs.preview = !prefs.preview; apply(true) }
   $('#reset').onclick = () => { Object.assign(prefs, defaults); apply(true) }
   document.addEventListener('pointerdown', event => {
-    if ((!settings.hidden || !directory.hidden) && !event.composedPath().includes(el)) toggle()
+    if (opened && !event.composedPath().includes(el)) toggle()
   }, { capture: true, signal })
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.isComposing && (!settings.hidden || !directory.hidden)) {
-      event.preventDefault()
-      event.stopPropagation()
-      const origin = settings.hidden ? browse : trigger
+    if (event.key === 'Escape' && !event.isComposing && opened) {
+      const inPanel = event.composedPath().includes(el)
+      if (inPanel) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      const origin = panels.get(opened)
       toggle()
-      origin.focus({ preventScroll: true })
+      if (inPanel) origin.focus({ preventScroll: true })
     }
   }, { capture: true, signal })
   apply(false)
 
   let page = location.pathname
   function position(container, ordered) {
-    if (container !== pane || page !== location.pathname) toggle()
+    const changedPane = container !== pane || page !== location.pathname
+    if (projects?.setPane(container, changedPane) || changedPane) toggle()
     page = location.pathname
     if (ordered) {
       groups = ordered.filter(g => g.container === container)
@@ -131,10 +143,10 @@ export function createAppearance(host, signal, changed, jump, surface) {
     el.toggleAttribute('data-compact', small)
     el.style.left = Math.max(6, x) + 'px'
     el.style.top = y + 'px'
-    const panelWidth = Math.min(320, innerWidth - 16, Math.max(220, frame.width - 16))
-    const left = Math.min(innerWidth - panelWidth - 8,
-      Math.max(8, frame.left + 8, x + (small ? 72 : 122) - panelWidth))
-    for (const panel of [directory, settings]) {
+    const right = x + (small ? 72 : 122) + (projects ? 36 : 0)
+    for (const panel of panels.keys()) {
+      const panelWidth = Math.min(panel === projects?.panel ? 378 : 320, innerWidth - 16, Math.max(220, frame.width - 16))
+      const left = Math.min(innerWidth - panelWidth - 8, Math.max(8, frame.left + 8, right - panelWidth))
       panel.style.left = left - Math.max(6, x) + 'px'
       panel.style.width = panelWidth + 'px'
       panel.style.maxHeight = Math.max(100, innerHeight - y - 48) + 'px'
