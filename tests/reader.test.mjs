@@ -210,7 +210,80 @@ test('没有标题的长回复提供段落跳转，原文依旧可以选中', as
   assert.equal(await page.locator('.message-text').evaluate(el => getComputedStyle(el).userSelect), 'text')
 })
 
-test('在原对话切换四种样式，记住字号和预览开关，不在项目对话显示设置', async t => {
+test('薄荷光点只标记每组回复的开头，发送气泡跟随亮暗模式，切换后清除装饰', async t => {
+  const page = await fixture(t, self('想拍一张有夏天味道的照片。') +
+    answer('<p>傍晚去找一面<strong>晒了一天的白墙</strong>。等树影落上去，让一辆单车刚好骑进画面。</p>', 'grouped-next'), 480)
+  const toggle = page.getByRole('button', { name:'对话排版' })
+  await toggle.click()
+  await page.getByRole('button', { name:'薄荷光点' }).click()
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width:480, height:380 })
+  await page.mouse.click(5, 200)
+  const bubble = page.locator('.self .message-bubble').first()
+  const fill = () => bubble.evaluate(el => getComputedStyle(el).backgroundImage)
+  const dots = () => page.locator('.message-text').evaluateAll(els =>
+    els.map(el => getComputedStyle(el, '::before').content !== 'none'))
+  const light = await fill()
+  assert.match(light, /linear-gradient/)
+  const thread = page.locator('.transcript')
+  await thread.evaluate((el, next) => el.insertAdjacentHTML('beforeend', next),
+    answer('<p>快门按早一点，留住车轮的影子。</p>', 'grouped-previous') +
+    self('配一句短文案呢？') + answer('<p>树影晃了晃，夏天骑过去了。</p>'))
+  await frame(page)
+  assert.deepEqual(await dots(), [false, true, false, false, true])
+  await shot(page, 'mint')
+  await page.evaluate(() => document.documentElement.dataset.theme = 'dark')
+  assert.notEqual(await fill(), light)
+  await shot(page, 'mint-dark')
+  await thread.locator('.grouped-previous').evaluate(el => el.insertAdjacentHTML('beforebegin', '<div>今天</div>'))
+  assert.deepEqual(await dots(), [false, true, true, false, true])
+  await toggle.click()
+  await page.getByRole('button', { name:'简洁' }).click()
+  assert.equal(await fill(), 'none')
+  assert.ok(!(await dots()).some(Boolean))
+})
+
+test('蓝调回声只标记每组开头，切到落日山岚后短回复按内容收宽，重载保留选择', async t => {
+  const page = await fixture(t, self('想拍一张有夏天味道的照片。') +
+    answer('<p>傍晚去找一面<strong>晒了一天的白墙</strong>。等树影落上去，让一辆单车刚好骑进画面。</p>', 'grouped-next') +
+    answer(fitted('快门按早一点，留住车轮的影子。'), 'grouped-previous') +
+    self('配一句短文案呢？') + answer('<p>树影晃了晃，夏天骑过去了。</p>'), 480)
+  const choose = async name => {
+    await page.getByRole('button', { name:'对话排版' }).click()
+    await page.getByRole('button', { name }).click()
+    await page.keyboard.press('Escape')
+    await page.mouse.click(5, 200)
+  }
+  const mine = page.locator('.self .message-bubble').first()
+  const fill = () => mine.evaluate(el => getComputedStyle(el).backgroundImage)
+  const replies = page.locator(row + ' .message-text')
+  const waves = () => replies.evaluateAll(els =>
+    els.map(el => getComputedStyle(el, '::before').content !== 'none'))
+  await page.setViewportSize({ width:480, height:380 })
+  await choose('蓝调回声')
+  assert.deepEqual(await waves(), [true, false, true])
+  const blue = await fill()
+  assert.notEqual(blue, 'none')
+  await shot(page, 'echo')
+  await page.evaluate(() => document.documentElement.dataset.theme = 'dark')
+  await shot(page, 'echo-dark')
+  await choose('落日山岚')
+  assert.deepEqual(await waves(), [false, false, false])
+  assert.ok((await replies.last().boundingBox()).width < (await replies.first().boundingBox()).width)
+  const dark = await fill()
+  assert.notEqual(dark, blue)
+  await shot(page, 'dusk-dark')
+  await page.evaluate(() => document.documentElement.dataset.theme = 'light')
+  const light = await fill()
+  assert.notEqual(light, dark)
+  await shot(page, 'dusk')
+  await page.locator('betterdots-reader').evaluate(el => el.dispose())
+  assert.equal(await fill(), 'none')
+  await page.evaluate(install)
+  assert.equal(await fill(), light)
+})
+
+test('在原对话切换样式，记住字号和预览开关，不在项目对话显示设置', async t => {
   const page = await fixture(t, self('推荐几个傍晚散步的地方。') + answer(full))
   const toggle = page.getByRole('button', { name:'对话排版' })
   const menu = page.locator('betterdots-settings')
@@ -330,10 +403,17 @@ test('窄窗内宽表和超长代码只在各自预览区域滚动，原对话�
   const page = await fixture(t, answer(source('csv', many) + source('python', 'print("abc")'.repeat(35))), 385)
   const sizes = await page.locator('betterdots-preview .preview').evaluateAll(els => els.map(el => el.scrollWidth > el.clientWidth))
   assert.deepEqual(sizes,[true,true])
+  const table = page.locator('betterdots-preview').first()
+  const originalWidth = (await table.boundingBox()).width
   assert.ok(await page.locator('.messages-scroll').evaluate(el => el.scrollWidth === el.clientWidth))
   await page.getByRole('button', {name:'对话排版'}).click()
   const panel = await page.locator('betterdots-settings #settings').boundingBox()
   assert.ok(panel.x >= 0 && panel.x + panel.width <= 385)
+  for (const name of ['薄荷光点','蓝调回声','落日山岚']) {
+    await page.getByRole('button', { name }).click()
+    assert.ok(await page.locator('.messages-scroll').evaluate(el => el.scrollWidth === el.clientWidth), name)
+    if (name !== '薄荷光点') assert.equal((await table.boundingBox()).width, originalWidth)
+  }
 })
 
 test('会话目录按原顺序找标题、段首和新回复，回车跳转，切换会话清空查询', async t => {

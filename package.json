@@ -1,6 +1,6 @@
 {
   "name": "betterdots",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "为 Codex Dots 提供可选排版、可搜索目录和格式预览。Reading tools for Codex Dots with typography presets, searchable outlines and rich previews.",

@@ -4,7 +4,9 @@
 
 **A reading plugin for Codex Dots.** Adjust typography, jump to a section and copy Markdown without leaving the conversation.
 
-[简体中文](#简体中文) · [English](#english) · [本地项目预览](#本地项目选择器) / [Project picker](#local-project-picker) · [贡献指南 / Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+**[下载 Mac 版 / Download for macOS · 1.3.0](https://github.com/justLearner/BetterDots/releases/download/v1.3.0/BetterDots-1.3.0-macOS.zip)** · [发布说明与校验文件 / Release notes and checksum](https://github.com/justLearner/BetterDots/releases/tag/v1.3.0)
+
+[简体中文](#简体中文) · [English](#english) · [对话样式](#对话样式) / [Styles](#conversation-styles) · [本地项目](#本地项目选择器) / [Project picker](#local-project-picker) · [贡献指南 / Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ![BetterDots · Codex Dots 排版与目录 / Typography and outline in a sample conversation](preview/demo.png)
 
@@ -14,7 +16,7 @@ BetterDots 是一款非官方的本地阅读插件。它把连续的 Dot 回复�
 
 ### 离线体验
 
-解压 `BetterDots-版本号-macOS.zip` 后，用近期版本的 Chrome 打开 [demo.html](demo.html)。点右上角的目录图标，搜索「清单」，按回车跳转。再点 **Aa 排版**，试试「青墨」或「书页」。体验页使用本地示例，不需要登录或安装 Dream Skin。
+下载并解压 [Mac 版 1.3.0](https://github.com/justLearner/BetterDots/releases/download/v1.3.0/BetterDots-1.3.0-macOS.zip)，用近期版本的 Chrome 打开文件夹里的 [demo.html](demo.html)。点右上角的 **Aa 排版** 切换样式。再点目录图标，搜索「清单」，按回车跳转。体验页使用本地示例，不需要登录或安装 Dream Skin。
 
 从 GitHub 下载源码后，在项目根目录依次运行 `npm ci` 和 `npm run build`，再打开 [demo.html](demo.html)。构建需要 Node.js 22.4 或更高版本，详见[开发说明](CONTRIBUTING.md)。
 
@@ -40,15 +42,34 @@ Mac 版需要 macOS、带有 Dot 会话入口的桌面客户端，以及已应�
 
 自动模式只在用户主动运行后写入 `~/Library/Application Support/BetterDots/` 和 `~/Library/LaunchAgents/local.betterdots.reader.plist`。关闭后保留下载的文件夹和外观偏好。希望重置偏好时，先在排版面板点「恢复默认」。
 
+### 对话样式
+
+Mac 版 1.3.0 在原有四款排版之外，新增三款专为 Dot 会话设计的样式。打开右上角的 **Aa 排版**，点选名称即可在当前会话中比较效果。下表用同一段合成对话展示两种外观。
+
+| 浅色 / Light | 深色 / Dark |
+| --- | --- |
+| **薄荷光点 · Mint**<br>每组回复开头标一颗光点，你的消息用薄荷色渐变。 | **Mint**<br>A small light marks each reply group. Your messages have a mint gradient. |
+| ![薄荷光点浅色示例](preview/mint.png) | ![Mint in dark mode](preview/mint-dark.png) |
+| **蓝调回声 · Echo**<br>声波标记短回复，你的消息用深蓝底和白字。 | **Echo**<br>A waveform marks short replies. Your messages appear in white on deep blue. |
+| ![蓝调回声浅色示例](preview/echo.png) | ![Echo in dark mode](preview/echo-dark.png) |
+| **落日山岚 · Dusk**<br>短回复使用柔和底色，你的气泡右下角有一轮落日。 | **Dusk**<br>Short replies have a soft tint. A sunset sits in the corner of your messages. |
+| ![落日山岚浅色示例](preview/dusk.png) | ![Dusk in dark mode](preview/dusk-dark.png) |
+
+三款样式均由 CSS 绘制，无需下载图片，跟随客户端切换浅色和深色。「蓝调回声」和「落日山岚」会为含标题、列表、代码块或表格的回复保留整行宽度。输入框、操作卡和普通项目对话保持原样。独立的网页扩展仍提供四款基础样式。
+
+![Mac 版的七款对话样式、字号和格式预览开关](preview/presets.png)
+
+**简洁**适合日常聊天，**青墨**强调层级，**书页**使用宋体和暖色标题，**紧凑**减少行距。两侧字号同步调整，范围为 12–18 px。选择会保存在本机。点 **恢复默认** 可回到简洁、14 px、开启格式预览。
+
 ### 本地项目选择器
 
-> **Mac 版 1.2.0 功能预览** · 当前公开的 [1.1.0 源码](package.json) 和浏览器扩展均不含此功能。预览版已用合成对话测试，尚未验证真实 Dot 任务的执行结果。
+Mac 版 1.3.0 已包含本地项目选择器。网页版不提供此功能。选择与草稿流程已用合成对话测试，尚未验证真实 Dot 任务的执行结果。
 
 在 Dot 里同时选中前端和后端项目，就能把两个项目的本地路径一起放进草稿。比如，要核对接口，可以勾选图中的 **Atlas** 和 **地图服务**，将模式切到 **只读分析**，再问 Dot。
 
 > 请对照两个项目，找出地图页面调用的接口，列出前后端字段不一致的地方，并标明对应文件。
 
-![Mac 版 1.2.0 项目选择器，演示多选和任务说明预览](preview/projects.png)
+![Mac 版项目选择器，演示多选和任务说明预览](preview/projects.png)
 
 1. **连接 Mac。** 在 Dot 个人资料的「电脑」中确认这台 Mac 已连接，保持桌面客户端打开、电脑在线。连接前请了解 [Dot 的本机访问权限](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)。
 2. **选择范围。** 点右上角的文件夹图标，或在草稿末尾输入 `@项目名` 搜索。可以勾选多个项目，也可以只选文件夹或文件。
@@ -66,10 +87,6 @@ Mac 版需要 macOS、带有 Dot 会话入口的桌面客户端，以及已应�
 - **会话目录**汇总当前已加载的 Dot 回复。搜索目录中的标题或段首，点击结果或按回车跳到首个匹配项，Esc 关闭。较早的内容可能需要先向上滚动加载。目录不做全文搜索。
 - **回复内目录**识别多个标题、加粗小标题和 Markdown 预览中的标题。长文没有标题时会按段首取样。窗口宽时显示在右侧，窄时显示在回复上方。
 - **复制 Markdown**按原生消息分组复制已加载的回复正文。只复制选中的一组，跳过自己发送的消息和操作卡片。尽量保留标题、列表、代码与表格。嵌套格式、合并单元格或附件可能无法完整还原，粘贴前请核对内容。
-
-![四种样式和字号设置](preview/presets.png)
-
-**简洁**适合日常聊天，**青墨**强调层级，**书页**使用宋体和暖色标题，**紧凑**减少行距。两侧同步调整字号，范围为 12–18 px。默认简洁、14 px、开启预览。
 
 ![深色模式下的代码、Markdown 和 CSV](preview/formats-dark.png)
 
@@ -122,9 +139,21 @@ You need a Mac desktop client with Dot conversations and an active theme in [Cod
 
 Automatic mode uses `~/Library/Application Support/BetterDots/` and `~/Library/LaunchAgents/local.betterdots.reader.plist`. If macOS blocks an unsigned script, verify its source and checksum before proceeding. Keep system protections enabled.
 
+### Conversation styles
+
+Open **Aa 排版** in a Dot conversation or the offline demo. Mac 1.3.0 adds three styles to the [style menu](preview/presets.png). Compare the [light and dark examples](#对话样式) using the same sample conversation.
+
+- **薄荷光点 (Mint)** marks the start of a reply group with a soft glow and gives your messages a mint gradient.
+- **蓝调回声 (Echo)** pairs a small waveform beside short replies with deep blue bubbles for your messages.
+- **落日山岚 (Dusk)** puts a sunset in the corner of your messages and gives short replies a warm background.
+
+All three use CSS, require no image downloads and follow the client’s appearance. Echo and Dusk keep the full reading width for replies with headings, lists, code blocks or tables. The composer and action cards keep their original layout.
+
+The Mac plugin and the browser extension share four styles. Choose **简洁** for a neutral layout, **青墨** for teal headings, **书页** for serif text or **紧凑** for tighter spacing. Adjust both sides from 12 to 18 px. Preferences stay on your device. **恢复默认** restores 简洁 at 14 px with previews enabled.
+
 ### Local project picker
 
-> **Mac 1.2.0 preview** · The picker is unavailable in the [public 1.1.0 source](package.json) and the browser extension. Tests used sample conversations. End-to-end execution with a live dot remains unverified.
+Mac 1.3.0 includes the project picker. It is exclusive to the desktop plugin. Tests used sample conversations to verify selection and drafting. End-to-end execution with a live Dot remains unverified.
 
 Select two projects to give your dot both local paths in one draft. For example, select **Atlas** and **地图服务** in the [sample picker](preview/projects.png), choose read-only analysis, and ask your dot to compare them.
 
@@ -141,7 +170,6 @@ Select two projects to give your dot both local paths in one draft. For example,
 
 ### Read and copy
 
-- **Aa 排版** offers four styles. Choose 简洁 for a neutral layout, 青墨 for teal headings, 书页 for serif text or 紧凑 for tighter spacing. Adjust both sides of the conversation from 12 to 18 px. **恢复默认** restores the default 14 px style with previews enabled.
 - **会话目录** searches headings and paragraph openings in loaded replies. Press Enter to jump to the first match or Esc to close. Scroll up to load older replies. Longer answers also get an outline beside the text or above it on narrow screens.
 - **复制 Markdown** copies one group of replies. It skips your prompts and action cards. Review complex tables, nested formatting and attachments after pasting.
 - **格式预览** enables syntax highlighting, line wrapping, Markdown rendering and table previews. Use **源码** for the source and **复制表格** for spreadsheet-ready text. For cells with embedded tabs or line breaks, copy the source instead. Blocks over 100,000 characters and CSV, TSV or native tables with more than 5,000 cells keep their original rendering.

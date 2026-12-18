@@ -50,6 +50,31 @@ header { font-size:15px; font-weight:600 }
 [data-preset=book] i { font-family:"Songti SC",serif; font-weight:700 }
 [data-preset=compact] { --tone: light-dark(#6a4bae,#c3affd) }
 [data-preset=compact] i { font-size:16px; font-weight:600 }
+.choices :is([data-preset=mint],[data-preset=echo],[data-preset=dusk]) {
+  grid-column:1 / -1; padding-block:7px;
+  & span { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px }
+  & i { position:relative; flex:none; height:32px; font-size:0 }
+}
+[data-preset=mint] { --tone:light-dark(#087964,#74e3c8) }
+[data-preset=mint] i {
+  font-size:0;
+  background:radial-gradient(circle, light-dark(#16a38b,#57d9b8) 4px, transparent 5px),
+    radial-gradient(circle, color-mix(in srgb,var(--tone) 15%,transparent) 8px, transparent 9px),
+    color-mix(in srgb,var(--tone) 7%,transparent);
+}
+[data-preset=echo] { --tone:light-dark(#2355b9,#91c1ff) }
+[data-preset=echo] i::before {
+  content:""; position:absolute; left:5px; top:6px; width:23px; height:20px;
+  background:var(--betterdots-wave); transform:scale(.84);
+}
+[data-preset=dusk] { --tone:light-dark(#a24154,#ffb2a5) }
+[data-preset=dusk] i {
+  overflow:hidden; background:light-dark(#ffddce,#713e53);
+}
+[data-preset=dusk] i::before {
+  content:""; position:absolute; inset:auto 0 0 auto; width:60px; height:50px;
+  background:var(--betterdots-sunset); transform:scale(.66); transform-origin:bottom right;
+}
 .choices button[aria-pressed=true] { border-color:var(--tone); background:color-mix(in srgb,var(--tone) 7%,transparent) }
 .choices svg { position:absolute; right:7px; top:8px; color:var(--tone) }
 .choices [aria-pressed=false] svg { display:none }

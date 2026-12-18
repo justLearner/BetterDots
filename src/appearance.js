@@ -6,7 +6,8 @@ export function createAppearance(host, signal, changed, jump, surface) {
     ['plain', '简洁', '清晰无衬线'],
     ['jade', '青墨', '青绿与留白'],
     ['book', '书页', '宋体长文'],
-    ['compact', '紧凑', '节省行距']
+    ['compact', '紧凑', '节省行距'],
+    ...(surface.extraPresets ?? [])
   ]
   const defaults = { preset: 'plain', size: 14, preview: true }
   const prefs = { ...defaults }

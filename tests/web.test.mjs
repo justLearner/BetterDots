@@ -95,6 +95,7 @@ test('Web 版原位切换样式，搜目录、滚动内层、复制回复，刷�
   const settings = page.getByRole('button',{name:'对话排版'})
   await settings.click()
   assert.equal(await page.locator('#project-toggle,#projects').count(),0)
+  assert.equal(await page.getByRole('button',{name:/薄荷光点|蓝调回声|落日山岚/}).count(),0)
   await page.getByRole('button',{name:'青墨'}).click()
   await page.getByRole('button',{name:'放大字号'}).click()
   await page.keyboard.press('Escape')

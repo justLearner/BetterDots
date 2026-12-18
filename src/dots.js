@@ -7,6 +7,11 @@ const partSelector = '.message-body .message-text'
 
 mountReader({
   css, partSelector, createProjects,
+  extraPresets: [
+    ['mint', '薄荷光点', '光点与渐变气泡'],
+    ['echo', '蓝调回声', '声波与深蓝气泡'],
+    ['dusk', '落日山岚', '晚霞与远山']
+  ],
   scope: '.messages-scroll',
   paneAttributes: ['data-above-composer-conversation-id','data-dot-composer'],
   // Dots 两侧都使用 assistant-message，须排除自己发出的消息。

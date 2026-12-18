@@ -34,7 +34,7 @@ npm test
 | `src/dots.js`、`src/reader.css` | Mac 版定位与排版。两侧可能都标记为 assistant-message，必须区分 .self。 |
 | `web/content.js`、`web/chatgpt.css` | 网页会话的角色识别、滚动区、工具栏位置和段落样式。 |
 | `web/manifest.json`、`web/popup.*` | 独立版本号、站点范围、图标与工具栏开关。 |
-| `src/appearance.js`、`src/appearance.css` | 标题栏、四种预设、字号与本地偏好。 |
+| `src/appearance.js`、`src/appearance.css` | 标题栏、预设菜单、字号与本地偏好。四款基础样式两端共用，Mac 版通过 `src/dots.js` 注册另外三款。 |
 | `src/projects.js`、`src/projects.css` | Mac 本地项目选择与任务草稿。`src/connection.mjs` 只读查询 Codex 的 `state_5.sqlite` 项目索引。表结构变化时保留手动选取。 |
 | `src/article.js`、`src/navigation.js` | 回复目录、会话目录、选中一组复制 Markdown。 |
 | `src/preview.js`、`src/preview.css` | 识别代码、Markdown 和表格。解析失败时保留原始内容。 |
@@ -93,7 +93,7 @@ Tests build both targets and run against synthetic conversations in temporary pr
 ### Where to make changes
 
 - **Desktop** — `dots.mjs` and `src/connection.mjs` handle diagnostics and connection checks. Keep the local process and main window checks intact. In `src/dots.js` and `src/reader.css`, check for `.self` because both sides can use the same message class.
-- **Shared reader** — `src/reader.js` and `src/themes.css` handle rendering and cleanup. See `src/appearance.*` for preferences, `src/article.js` and `src/navigation.js` for outlines and copying, and `src/preview.*` for rich formats. Keep the source visible if parsing fails.
+- **Shared reader** — `src/reader.js` and `src/themes.css` handle rendering and cleanup. See `src/appearance.*` for preferences and the four shared presets. The Mac entry point in `src/dots.js` registers three additional styles. See `src/article.js` and `src/navigation.js` for outlines and copying, and `src/preview.*` for rich formats. Keep the source visible if parsing fails.
 - **Mac project picker** — `src/projects.*` builds user-reviewed drafts from local paths. `src/connection.mjs` reads only project names and roots from Codex’s `state_5.sqlite` index. Preserve manual selection if the schema changes.
 - **Browser** — `web/content.js` and `web/chatgpt.css` adapt the reader to ChatGPT. Keep site access limited to chatgpt.com in `web/manifest.json`. The toolbar controls live in `web/popup.*`.
 - **Packaging** — the scripts in `scripts/` build each target, select the runtime, generate license notices and list files to include.

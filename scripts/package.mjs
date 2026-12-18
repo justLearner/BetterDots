@@ -13,7 +13,8 @@ const files = [
   'src/connection.mjs', 'scripts/runtime.zsh', 'dist/reader.js', 'dist/THIRD-PARTY-NOTICES.txt',
   '启用阅读.command', '检查状态.command', '关闭阅读.command', '自动启用.command',
   'preview/web.png', 'preview/demo.png', 'preview/navigation.png', 'preview/presets.png', 'preview/formats-dark.png',
-  'preview/projects.png'
+  'preview/projects.png', 'preview/mint.png', 'preview/mint-dark.png', 'preview/echo.png',
+  'preview/echo-dark.png', 'preview/dusk.png', 'preview/dusk-dark.png'
 ]
 const temp = await mkdtemp(join(tmpdir(), 'BetterDots '))
 const staged = join(temp, name)

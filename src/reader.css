@@ -186,6 +186,124 @@ html[data-betterdots-style="compact"] .messages-scroll:has(article[data-dot-mess
   & .message-text li { margin-block:.14em !important }
 }
 
+html[data-betterdots-style="mint"] {
+  --betterdots-accent: light-dark(#087964,#74e3c8);
+  --betterdots-mint: light-dark(#16a38b,#57d9b8);
+  --betterdots-bg: linear-gradient(112deg,light-dark(#eaf7f5,#1b2c2b),light-dark(#d0ede8,#1b403a));
+  --betterdots-radius: 20px 20px 5px 20px;
+}
+/* 排版菜单和对话共用相同的声波与远山。 */
+html[data-betterdots-style] {
+  --betterdots-wave:
+    linear-gradient(#55bafb,#448cf7) left center / 3px 6px no-repeat,
+    linear-gradient(#3099fa,#3061e9) 5px center / 3px 14px no-repeat,
+    linear-gradient(#4087ff,#5146e5) 10px center / 3px 20px no-repeat,
+    linear-gradient(#588aff,#6149e8) 15px center / 3px 11px no-repeat,
+    linear-gradient(#9086ff,#7869f7) right center / 3px 5px no-repeat;
+  --betterdots-sunset:
+    radial-gradient(ellipse 48px 23px at right -4px bottom -8px,light-dark(#9d627d,#372944) 96%,transparent 100%),
+    radial-gradient(ellipse 44px 18px at right 22px bottom -9px,light-dark(#d88883,#87475e) 96%,transparent 100%),
+    radial-gradient(ellipse 42px 27px at right 1px bottom -6px,light-dark(#ef9a78,#c36a70) 96%,transparent 100%),
+    radial-gradient(circle at right 28px bottom 18px,#fffae5 6px,transparent 7px),
+    radial-gradient(ellipse 61px 56px at right 21px bottom 10px,#ffb16b 10%,transparent 100%);
+}
+html[data-betterdots-style="echo"] {
+  --betterdots-accent: light-dark(#2355b9,#91c1ff);
+  --betterdots-bg: radial-gradient(ellipse 80px 55px at 100% 0,#56c7ff77,transparent),
+    linear-gradient(115deg,#2251c7,#125fcf 62%,#2452cd);
+  --betterdots-radius: 21px 21px 7px 21px;
+  --betterdots-leading-extra: 12px;
+}
+html[data-betterdots-style="dusk"] {
+  --betterdots-accent: light-dark(#a24154,#ffb2a5);
+  --betterdots-bg: var(--betterdots-sunset),
+    linear-gradient(125deg,light-dark(#fff1de,#493440),light-dark(#ffd6c7,#713e53));
+  --betterdots-radius: 16px 16px 5px 16px;
+  --betterdots-leading-extra: 11px;
+  --betterdots-gap: .86em;
+}
+
+.messages-scroll:has(article[data-dot-message="true"]) article.message-row:is(.self,[data-dot-message="true"]):has(.message-body .message-text):not(:has(.message-content-presentation)) {
+  html[data-betterdots-style="mint"] & {
+    &.self .message-bubble:has(> .message-text) {
+      padding:9px 17px !important;
+      border:1px solid color-mix(in srgb,var(--betterdots-mint) 22%,transparent) !important;
+      box-shadow:inset 0 1px light-dark(#ffffffb3,#ffffff0a),0 4px 10px #16a38b12 !important;
+    }
+    &:not(.self) {
+      & .message-text {
+        position:relative;
+        padding-inline-start:25px;
+      }
+      & .message-text::before, & .message-text::after {
+        content:"";
+        position:absolute;
+        pointer-events:none;
+      }
+      & .message-text::before {
+        left:4px; top:calc(5px + .5lh - 4.5px);
+        width:9px; height:9px; border-radius:50%;
+        background:var(--betterdots-mint);
+        box-shadow:0 0 0 4px color-mix(in srgb,var(--betterdots-mint) 13%,transparent),
+          0 0 14px color-mix(in srgb,var(--betterdots-mint) 40%,transparent);
+      }
+      & .message-text::after {
+        left:8px; top:calc(.5lh + 18px); bottom:10px; width:1px;
+        background:linear-gradient(var(--betterdots-mint),transparent);
+      }
+      /* 同一组连续输出只在开头标记一次，分隔线后的新回复重新显示光点。 */
+      & + &.grouped-previous .message-text::before { content:none }
+      & + &.grouped-previous .message-text::after { top:2px }
+      & .message-text strong {
+        color:var(--betterdots-accent) !important;
+        background:linear-gradient(transparent 70%,color-mix(in srgb,var(--betterdots-mint) 14%,transparent) 70%);
+      }
+    }
+  }
+  html[data-betterdots-style="echo"] & {
+    &.self {
+      --betterdots-ink:#fff;
+      --betterdots-link:#fff;
+      & .message-bubble:has(> .message-text) {
+        padding:10px 17px !important;
+        box-shadow:inset 0 1px 1px #ffffff40,0 3px 8px #11389720 !important;
+      }
+    }
+    &:not(.self) + &:not(.self).grouped-previous .message-text::before { content:none }
+  }
+  html[data-betterdots-style="dusk"] & {
+    &.self {
+      --betterdots-ink:light-dark(#492637,#fff3e6);
+      /* 把山景多占的宽度补给正文，窄窗仍留出左右消息的错位。 */
+      grid-template-columns:minmax(0,min(92%,78% + 45px)) !important;
+      & .message-bubble:has(> .message-text) {
+        padding:10px 60px 10px 16px !important;
+        box-shadow:inset 0 0 0 1px light-dark(#bd634419,#ffffff12) !important;
+      }
+    }
+  }
+  html:is([data-betterdots-style="echo"],[data-betterdots-style="dusk"]) &:not(.self) .message-text :is(strong,h2) {
+    color:var(--betterdots-accent) !important;
+  }
+  /* 结构化回复保留整行宽度，避免挤压目录、代码和表格。 */
+  &:not(.self) .message-body .message-text:not(:has(h1,h2,h3,h4,h5,h6,blockquote,pre,table,betterdots-preview,ul,ol)) {
+    html[data-betterdots-style="echo"] & {
+      position:relative;
+      padding-inline-start:34px;
+      &::before {
+        content:""; position:absolute; left:0; top:calc(5px + .5lh - 10px);
+        width:23px; height:20px; background:var(--betterdots-wave); pointer-events:none;
+      }
+    }
+    html[data-betterdots-style="dusk"] & {
+      width:fit-content;
+      padding:9px 16px;
+      background:light-dark(#f7f3f2,#2e292d);
+      border-radius:5px 17px 17px;
+    }
+  }
+}
+
 /* 只在预览渲染成功时暂时隐藏原块。原表格仍可使用宿主的链接和操作。 */
 html[data-betterdots-style] .messages-scroll [data-betterdots-source] { display:none !important }
 html:root .messages-scroll article.message-row[data-dot-message=true] .message-body .message-text {
