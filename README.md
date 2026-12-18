@@ -4,7 +4,7 @@
 
 **A reading plugin for Codex Dots.** Adjust typography, jump to a section and copy Markdown without leaving the conversation.
 
-[简体中文](#简体中文) · [English](#english) · [贡献指南 / Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[简体中文](#简体中文) · [English](#english) · [本地项目预览](#本地项目选择器) / [Project picker](#local-project-picker) · [贡献指南 / Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ![BetterDots · Codex Dots 排版与目录 / Typography and outline in a sample conversation](preview/demo.png)
 
@@ -16,7 +16,7 @@ BetterDots 是一款非官方的本地阅读插件。它把连续的 Dot 回复�
 
 解压 `BetterDots-版本号-macOS.zip` 后，用近期版本的 Chrome 打开 [demo.html](demo.html)。点右上角的目录图标，搜索「清单」，按回车跳转。再点 **Aa 排版**，试试「青墨」或「书页」。体验页使用本地示例，不需要登录或安装 Dream Skin。
 
-从源码下载的用户请先按[开发说明](CONTRIBUTING.md)构建。GitHub 的 Source code 压缩包不含构建产物。
+从 GitHub 下载源码后，在项目根目录依次运行 `npm ci` 和 `npm run build`，再打开 [demo.html](demo.html)。构建需要 Node.js 22.4 或更高版本，详见[开发说明](CONTRIBUTING.md)。
 
 ### 在 macOS 上启用
 
@@ -39,6 +39,25 @@ Mac 版需要 macOS、带有 Dot 会话入口的桌面客户端，以及已应�
 | 恢复原样 | 双击「关闭阅读.command」，会先取消自动任务并清理副本，再恢复可连接的窗口。若无法连接，完全退出客户端即可清除窗口内的样式。 |
 
 自动模式只在用户主动运行后写入 `~/Library/Application Support/BetterDots/` 和 `~/Library/LaunchAgents/local.betterdots.reader.plist`。关闭后保留下载的文件夹和外观偏好。希望重置偏好时，先在排版面板点「恢复默认」。
+
+### 本地项目选择器
+
+> **Mac 版 1.2.0 功能预览** · 当前公开的 [1.1.0 源码](package.json) 和浏览器扩展均不含此功能。预览版已用合成对话测试，尚未验证真实 Dot 任务的执行结果。
+
+在 Dot 里同时选中前端和后端项目，就能把两个项目的本地路径一起放进草稿。比如，要核对接口，可以勾选图中的 **Atlas** 和 **地图服务**，将模式切到 **只读分析**，再问 Dot。
+
+> 请对照两个项目，找出地图页面调用的接口，列出前后端字段不一致的地方，并标明对应文件。
+
+![Mac 版 1.2.0 项目选择器，演示多选和任务说明预览](preview/projects.png)
+
+1. **连接 Mac。** 在 Dot 个人资料的「电脑」中确认这台 Mac 已连接，保持桌面客户端打开、电脑在线。连接前请了解 [Dot 的本机访问权限](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)。
+2. **选择范围。** 点右上角的文件夹图标，或在草稿末尾输入 `@项目名` 搜索。可以勾选多个项目，也可以只选文件夹或文件。
+3. **核对并发送。** 默认选择「只读分析」。需要改代码时选「允许修改」。展开「预览任务说明」核对路径，点「插入草稿」将说明追加到原有文字后，再自行发送。插入失败时可用「复制说明」。
+
+**哪些信息会发给 Dot？** 插件启用时从 Codex 本地索引读取项目名和根路径。它不会读取或打包所选源码，也不会自动发送消息。发送后，完整路径会出现在对话中。两种模式表达你的任务要求，实际读写权限仍由客户端控制。
+
+- 新增项目后，重新运行「启用阅读.command」刷新列表。遇到空目录或取不到路径时，在访达中选中目标按 ⌥⌘C，把完整路径粘贴到搜索框后按回车。
+- 关闭面板后，勾选项会保留，模式恢复为只读。再次引用时点「插入草稿」。切换会话或重新启用插件会清空勾选项。
 
 ### 阅读与复制
 
@@ -87,7 +106,7 @@ BetterDots is an unofficial reading plugin for Dot conversations in the Codex de
 
 ### Try it offline
 
-Unzip `BetterDots-<version>-macOS.zip` and open [demo.html](demo.html) in a recent version of Chrome. Try the outline icon and **Aa 排版** at the top right. The demo runs locally without a login or Dream Skin. If you downloaded the source code, follow the [build instructions](CONTRIBUTING.md#english) first.
+Unzip `BetterDots-<version>-macOS.zip` and open [demo.html](demo.html) in a recent version of Chrome. Try the outline icon and **Aa 排版** at the top right. The demo runs locally without a login or Dream Skin. If you downloaded the source code, run `npm ci` and `npm run build` in the project folder before opening the demo. See the [build instructions](CONTRIBUTING.md#english) for prerequisites.
 
 ### Set up the Mac plugin
 
@@ -102,6 +121,23 @@ You need a Mac desktop client with Dot conversations and an active theme in [Cod
 5. Run **关闭阅读.command** to remove the launch agent and installed copy and restore connected windows. If the client is unreachable, quit it fully. Your downloaded files and appearance preferences are retained.
 
 Automatic mode uses `~/Library/Application Support/BetterDots/` and `~/Library/LaunchAgents/local.betterdots.reader.plist`. If macOS blocks an unsigned script, verify its source and checksum before proceeding. Keep system protections enabled.
+
+### Local project picker
+
+> **Mac 1.2.0 preview** · The picker is unavailable in the [public 1.1.0 source](package.json) and the browser extension. Tests used sample conversations. End-to-end execution with a live dot remains unverified.
+
+Select two projects to give your dot both local paths in one draft. For example, select **Atlas** and **地图服务** in the [sample picker](preview/projects.png), choose read-only analysis, and ask your dot to compare them.
+
+> Find the API calls made by the map page. List any field names that differ between the client and server, and point me to the relevant files.
+
+1. **Connect your Mac.** Check **Computers** in your dot’s profile. Review [local computer access](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) before connecting. Keep the desktop app open and the Mac online.
+2. **Select the scope.** Click the folder icon at the top right or type `@projectName` at the end of your draft. Select one or more projects, folders or files.
+3. **Review and send.** Choose **只读分析** for read-only analysis (default) or **允许修改** to request edits. Expand **预览任务说明** to check the paths, then click **插入草稿** to append the instructions to your draft. Send it yourself. Use **复制说明** to copy the instructions if insertion fails.
+
+**What does your dot receive?** At activation, BetterDots reads project names and root paths from the local Codex index. It never reads or bundles the selected source files or sends the message for you. Sending the draft shares the full paths with your dot. The mode tells your dot what you want it to do. The client still controls file access.
+
+- Run **启用阅读.command** again to refresh the project list. For an empty folder or a missing path, select the item in Finder, press Option-Command-C, paste the path into the search box and press Return.
+- Closing the panel keeps your selections and resets the mode to read-only. Click **插入草稿** again to reuse the paths. Switching conversations or reloading the plugin clears the selection.
 
 ### Read and copy
 
